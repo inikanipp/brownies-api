@@ -1,40 +1,40 @@
 # Brownies API
 
-**Brownies API** adalah project REST API pribadi untuk **aplikasi pemesanan kue**, yang dibangun menggunakan **NestJS**, **Prisma ORM**, **PostgreSQL**, dan **Swagger (OpenAPI)**.
+**Brownies API** is a personal REST API project for a **cake ordering application**, built with **NestJS**, **Prisma ORM**, **PostgreSQL**, and **Swagger (OpenAPI)**.
 
 ## Tech Stack
 
 - **Framework:** [NestJS v12](https://nestjs.com/) (TypeScript, ESM)
 - **Database & ORM:** [PostgreSQL](https://www.postgresql.org/) + [Prisma ORM v6](https://www.prisma.io/) (multi-file schema)
-- **Dokumentasi API:** Swagger / OpenAPI (`@nestjs/swagger`)
+- **API Documentation:** Swagger / OpenAPI (`@nestjs/swagger`)
 - **Testing:** [Vitest](https://vitest.dev/) + Supertest
 - **Code Quality:** Oxlint & Prettier
 
-## Struktur Folder
+## Project Structure
 
 ```text
 brownies-api/
 ├── prisma/
-│   ├── migrations/          # Riwayat migrasi database
+│   ├── migrations/          # Database migration history
 │   └── schema/              # Multi-file Prisma schema
-│       ├── schema.prisma    # Konfigurasi generator & datasource
-│       ├── user.prisma      # Model User
-│       └── product.prisma   # Model Product
+│       ├── schema.prisma    # Generator & datasource configuration
+│       ├── user.prisma      # User model
+│       └── product.prisma   # Product model
 ├── src/
 │   ├── prisma/              # Global PrismaModule & PrismaService
-│   ├── users/               # Modul Users (controller, service, DTO)
-│   ├── products/            # Modul Products (controller, service, DTO)
+│   ├── users/               # Users module (controller, service, DTOs)
+│   ├── products/            # Products module (controller, service, DTOs)
 │   ├── app.module.ts        # Root module
-│   └── main.ts              # Entry point & setup Swagger
+│   └── main.ts              # Application entry point & Swagger setup
 └── test/                    # E2E tests
 ```
 
-## Prasyarat
+## Prerequisites
 
-- **Node.js** v20+ (direkomendasikan v24)
+- **Node.js** v20+ (v24 recommended)
 - **PostgreSQL**
 
-## Instalasi & Setup
+## Installation & Setup
 
 1. **Install dependencies**
 
@@ -42,82 +42,82 @@ brownies-api/
    npm install
    ```
 
-2. **Konfigurasi environment variable**
+2. **Configure environment variables**
 
-   Buat file `.env` di root project:
+   Create a `.env` file in the project root:
 
    ```env
    DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/brownies-db?schema=public"
    PORT=3000
    ```
 
-3. **Jalankan migrasi database & generate Prisma Client**
+3. **Run database migrations & generate Prisma Client**
 
    ```bash
    npx prisma migrate dev
    npx prisma generate
    ```
 
-## Menjalankan Aplikasi
+## Running the Application
 
 ```bash
 # Development (watch mode)
 npm run start:dev
 
-# Build production
+# Production build
 npm run build
 
 # Production
 npm run start:prod
 ```
 
-Secara default aplikasi berjalan di `http://localhost:3000`.
+By default, the server runs on `http://localhost:3000`.
 
-## Dokumentasi API (Swagger)
+## API Documentation (Swagger)
 
-Saat server berjalan, dokumentasi interaktif Swagger dapat diakses di:
+Once the server is running, interactive Swagger documentation is available at:
 
 ```text
 http://localhost:3000/api
 ```
 
-## Ringkasan Endpoint
+## Endpoints Overview
 
 ### Users (`/users`)
 
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/users` | Membuat user baru |
-| `GET` | `/users` | Mengambil daftar user |
-| `GET` | `/users/:id` | Mengambil detail user berdasarkan ID (UUID) |
-| `PATCH` | `/users/:id` | Memperbarui data user |
-| `DELETE` | `/users/:id` | Menghapus user (*soft delete* via `deletedAt`) |
+| `POST` | `/users` | Create a new user |
+| `GET` | `/users` | Get all users |
+| `GET` | `/users/:id` | Get a user by ID (UUID) |
+| `PATCH` | `/users/:id` | Update a user |
+| `DELETE` | `/users/:id` | Delete a user (*soft delete* via `deletedAt`) |
 
 ### Products (`/products`)
 
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/products` | Menambahkan produk baru |
-| `GET` | `/products` | Mengambil daftar produk |
-| `GET` | `/products/:id` | Mengambil detail produk berdasarkan ID |
-| `PATCH` | `/products/:id` | Memperbarui data produk |
-| `DELETE` | `/products/:id` | Menghapus produk |
+| `POST` | `/products` | Create a new product |
+| `GET` | `/products` | Get all products |
+| `GET` | `/products/:id` | Get a product by ID |
+| `PATCH` | `/products/:id` | Update a product |
+| `DELETE` | `/products/:id` | Delete a product |
 
-## Skema Database
+## Database Schema
 
 - **`users`**: `id` (UUID), `name`, `email`, `password`, `role` (default: `CUSTOMER`), `created_at`, `updated_at`, `deleted_at`
 - **`products`**: `id` (UUID), `name`, `description`, `price`, `stock`, `imageUrl`, `created_at`, `updated_at`, `deleted_at`
 
-## Script Berguna
+## Useful Scripts
 
 ```bash
-# Unit test
+# Unit tests
 npm run test
 
-# Unit test (watch mode)
+# Unit tests (watch mode)
 npm run test:watch
 
-# E2E test
+# E2E tests
 npm run test:e2e
 
 # Test coverage
@@ -126,9 +126,9 @@ npm run test:cov
 # Lint
 npm run lint
 
-# Format kode dengan Prettier
+# Format code with Prettier
 npm run format
 
-# Buka Prisma Studio (GUI database)
+# Open Prisma Studio (database GUI)
 npx prisma studio
 ```
