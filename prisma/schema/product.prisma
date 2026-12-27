@@ -1,0 +1,13 @@
+model Product {
+    id          String @id @default(uuid())
+    name        String
+    description String?
+    price       Float
+    stock       Int
+    imageUrl    String?
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+    deletedAt   DateTime? @map("deleted_at")
+
+    @@map("products")
+}
