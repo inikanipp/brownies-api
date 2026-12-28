@@ -1,0 +1,9 @@
+model dailySlot {
+  id        String      @id @default(uuid())
+  date      DateTime    @default(now()) @map("date")
+  quota     Int         @default(1)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+  productId String
+  product Product @relation(fields: [productId], references: [id])
+}
