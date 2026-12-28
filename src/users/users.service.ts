@@ -36,14 +36,35 @@ export class UsersService {
   }
 
   // ================== READ ===================
-  async findAll() {
-    return await this.prisma.user.findMany(
-      
-    )
+  async findAll(page = 1, limit = 10) {
+    const skip = (page - 1) * limit
+    const where = {deletedAt : null}
+
+    const [data, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        skip,
+        take : limit,
+        orderBy: {
+          createdAt: 'desc'
+        }
+      }),
+      this.prisma.user.count({where})
+    ])
+
+    const totalPage = Math.ceil(total/limit)
+
+    return {
+      data,
+      meta: {
+        total,
+        totalPage,
+        currentPage : page,
+        lastPage : totalPage,
+        limit
+      }
+    }
   }
-
-
-
 
   // ================= FIND ONE BY ID ====================
   async findOneById(id: string) {
@@ -82,6 +103,7 @@ export class UsersService {
     }
   }
 
+  // ================= REMOVE ====================
   async remove(id: string) {
     const user = await this.findOneById(id)
     if(!user){
