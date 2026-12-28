@@ -8,25 +8,15 @@ import { ApiQuery } from '@nestjs/swagger';
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
-  
+
   @Post()
   create(@Body() createProductDto: CreateProductDto) {
     return this.productsService.create(createProductDto);
   }
 
   @Get()
-  @ApiQuery({
-    name: 'page',
-    type: Number,
-    required: false,
-    description: 'Page number'
-  })
-  @ApiQuery({
-    name: 'limit',
-    type: Number,
-    required: false,
-    description: 'Limit per page'
-  })
+  @ApiQuery({name: 'page', type: Number, required: false, description: 'Page number'})
+  @ApiQuery({ name: 'limit', type: Number, required: false, description: 'Limit per page'})
   findAll(
     @Query('page') page=1,
     @Query('limit') limit=10,
