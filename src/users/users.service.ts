@@ -10,6 +10,7 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
 
+  // ================= CREATE ====================
   async create(createUserDto: CreateUserDto) {
     const existing = await this.prisma.user.findFirst({
       where: {
@@ -34,7 +35,7 @@ export class UsersService {
     }
   }
 
-
+  // ================== READ ===================
   async findAll() {
     return await this.prisma.user.findMany(
       
@@ -44,8 +45,8 @@ export class UsersService {
 
 
 
-
-  async findOne(id: string) {
+  // ================= FIND ONE BY ID ====================
+  async findOneById(id: string) {
     const user = await this.prisma.user.findUnique({
       where: {
         id,
@@ -65,12 +66,9 @@ export class UsersService {
   }
 
 
-
-
-
-
+  // ================= UPDATE ====================
   async update(id: string, updateUserDto: UpdateUserDto) {
-    const user = await this.findOne(id)
+    const user = await this.findOneById(id)
     if(!user){
       throw new NotFoundException(`User tidak di temukan`)
     }
@@ -85,7 +83,7 @@ export class UsersService {
   }
 
   async remove(id: string) {
-    const user = await this.findOne(id)
+    const user = await this.findOneById(id)
     if(!user){
       throw new NotFoundException(`User tidak di temukan`)
     }
