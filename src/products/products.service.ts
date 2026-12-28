@@ -28,13 +28,40 @@ export class ProductsService {
     }
   }
   // ================= FIND ALL ====================
-  async findAll() {
-    const findProduct = await this.prisma.product.findMany({
-      where: {
-        deletedAt: null
+  async findAll(page = 1, limit = 10) {
+
+    const skip = (page - 1) * limit;
+    const where = {
+      deletedAt : null
+    }
+
+    const [data, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy : {
+          createdAt: 'desc'
+        }
+      }),
+      this.prisma.product.count({
+        where
+      })
+    ])
+
+
+    const totalPage = Math.ceil(total / limit);
+
+    return {
+      data,
+      meta: {
+        total,
+        totalPage,
+        currentPage : page,
+        lastPage : totalPage,
+        limit
       }
-    });
-    return findProduct;
+    }
   } 
 
   // ================= FIND ONE BY ID ====================
