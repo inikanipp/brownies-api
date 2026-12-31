@@ -1,0 +1,30 @@
+model Order {
+    id              String      @id @default(uuid()) @map("id")
+    userId          String      @map("user_id")
+    customerName    String      @map("customer_name")
+    customerPhone   String      @map("customer_phone")
+
+    notes           String?
+    totalPrice      Int         @map("total_price")
+    status          OrderStatus @default(PENDING_DP) @map("status")
+    dpAmount        Int?        @map("dp_amount")
+
+    pickupDate      DateTime?   @map("pickup_date")
+    createdAt       DateTime    @default(now()) @map("created_at")
+    updatedAt       DateTime    @updatedAt @map("updated_at")
+    deletedAt       DateTime?   @map("deleted_at")
+
+    @@map("orders")
+
+    user            User        @relation(fields: [userId], references: [id])
+    orderItems      orderItem[]
+}
+
+enum OrderStatus {
+    PENDING_DP
+    CONFIRMED
+    IN_PRODUCTION
+    COMPLETED
+    CANCELLED
+    EXPIRED
+}
