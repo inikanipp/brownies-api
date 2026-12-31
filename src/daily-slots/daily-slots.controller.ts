@@ -19,16 +19,16 @@ export class DailySlotsController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.dailySlotsService.findOne(+id);
+    return this.dailySlotsService.findOneById(id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateDailySlotDto: UpdateDailySlotDto) {
-    return this.dailySlotsService.update(+id, updateDailySlotDto);
+    return this.dailySlotsService.update(id, updateDailySlotDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.dailySlotsService.remove(+id);
+    return this.dailySlotsService.remove(id);
   }
 }

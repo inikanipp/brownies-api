@@ -11,6 +11,8 @@ export class DailySlotsService {
     private readonly PrismaService : PrismaService
   ){}
 
+
+  // ============================= create ===========================================
   async create(createDailySlotDto: CreateDailySlotDto) {
     const findProduct = await this.productsService.findOneById(createDailySlotDto.productId);
 
@@ -19,6 +21,7 @@ export class DailySlotsService {
     }
   }
 
+  // ============================= find all ===========================================
   async findAll(page : number = 1, limit : number = 10, search? : string) {
     const skip = (page - 1) * limit
     const where = {
@@ -52,15 +55,54 @@ export class DailySlotsService {
     }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} dailySlot`;
+  // ============================= find one by id ===========================================
+  async findOneById(id: string) {
+    const findDailySlot = await this.PrismaService.dailySlot.findUnique({
+      where : {
+        id : id,
+        deletedAt : null
+      }
+    })
+
+    if(!findDailySlot){
+      throw new NotFoundException("Daily Slot Tidak Di Temukan")
+    }
+
+    return findDailySlot
   }
 
-  update(id: number, updateDailySlotDto: UpdateDailySlotDto) {
-    return `This action updates a #${id} dailySlot`;
+  // ============================= update ===========================================
+  async update(id: string, updateDailySlotDto: UpdateDailySlotDto) {
+    const findDailySlot = await this.findOneById(id);
+
+    await this.PrismaService.dailySlot.update({
+      where : {
+        id : id
+      },
+      data : updateDailySlotDto
+    })
+
+    return {
+      success : true,
+      message : "Daily Slot Berhasil Di Update"
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} dailySlot`;
+  async remove(id: string) {
+    const findDailySlot = await this.findOneById(id);
+
+    await this.PrismaService.dailySlot.update({
+      where : {
+        id : id
+      },
+      data : {
+        deletedAt : new Date()
+      }
+    })
+
+    return {
+      success : true,
+      message : "Daily Slot Berhasil Di Hapus"
+    }
   }
 }
