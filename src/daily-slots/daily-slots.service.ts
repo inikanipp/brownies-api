@@ -19,8 +19,37 @@ export class DailySlotsService {
     }
   }
 
-  findAll() {
-    return `This action returns all dailySlots`;
+  async findAll(page : number = 1, limit : number = 10, search? : string) {
+    const skip = (page - 1) * limit
+    const where = {
+      deletedAt : null
+    }
+
+    const [data, total] = await Promise.all([
+      this.PrismaService.dailySlot.findMany({
+        where,
+        skip,
+        take : limit,
+        orderBy : {
+          createdAt : "desc"
+        }
+      }),
+      this.PrismaService.dailySlot.count({
+        where : where
+      })
+    ])
+
+
+    const totalPage = Math.ceil(total/limit)
+
+    return {
+      data : data,
+      total,
+      page,
+      currentPage : page,
+      lastPage : totalPage,
+      limit
+    }
   }
 
   findOne(id: number) {
