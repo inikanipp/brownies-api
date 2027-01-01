@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -20,11 +20,11 @@ export class OrdersService {
 
   // ============================= create ===================================
   async create(createOrderDto: CreateOrderDto) {
-    await this.userService.findOneById(createOrderDto.user_id)
+    await this.userService.findOneById(createOrderDto.userId)
 
     const products = createOrderDto.products;
 
-    const findProduct = await this.productsService.findProductByIds(products.map(product => product.product_id))
+    const findProduct = await this.productsService.findProductByIds(products.map(product => product.productId))
 
     if (findProduct.length != products.length) {
       throw new NotFoundException('Product Tidak Ada')
@@ -32,21 +32,21 @@ export class OrdersService {
 
     const order = await this.prisma.order.create({
       data: {
-        userId: createOrderDto.user_id,
-        customerName: createOrderDto.customer_name,
-        customerPhone: createOrderDto.customer_phone,
-        notes: createOrderDto.note,
+        userId: createOrderDto.userId,
+        customerName: createOrderDto.customerName,
+        customerPhone: createOrderDto.customerPhone,
+        notes: createOrderDto.notes,
         totalPrice : 0,
         status: 'PENDING_DP',
         dpAmount : 0,
-        pickupDate : createOrderDto.pickup_date ? new Date(createOrderDto.pickup_date) : new Date()
+        pickupDate : createOrderDto.pickupDate ? new Date(createOrderDto.pickupDate) : new Date()
       }
     });
 
     await this.orderItemService.createMany(
       createOrderDto.products.map(product => ({
         order_id: order.id,
-        product_id: product.product_id,
+        product_id: product.productId,
         quantity: product.quantity,
         price: product.price
       }))
@@ -59,20 +59,74 @@ export class OrdersService {
     }
   }
 
-  // =============================
+  // ============================= find all =============================
   findAll() {
     return `This action returns all orders`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} order`;
+  // ============================== find one by id ==========================
+  async findOneById(id: string) {
+    const findOrder = await this.prisma.order.findUnique({
+      where : {
+        id : id,
+        deletedAt : null
+      }
+    });
+
+    if (!findOrder) {
+      throw new NotFoundException("Order is not found !")
+    }
   }
 
-  update(id: number, updateOrderDto: UpdateOrderDto) {
-    return `This action updates a #${id} order`;
+
+  // =============================== update by id ===================================
+  async update(id: string, updateOrderDto: UpdateOrderDto) {
+      await this.findOneById(id)
+
+      const { products, pickupDate, ...orderData } = updateOrderDto;
+
+      if (!products) {
+        throw new ForbiddenException("Add your product")
+      }
+
+      await this.orderItemService.removeByOrderId(id);
+
+      await Promise.all([
+        this.prisma.order.update({
+        where : {
+          id : id
+        },
+        data : {
+          ...orderData
+        }
+      }),
+      this.orderItemService.createMany(
+        products.map(product=>({
+          order_id: id,
+          product_id: product.productId,
+          quantity: product.quantity,
+          price: product.price
+        }))
+      )
+      ])
+
+      return {
+        message : "success upddate your orders !"
+      }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} order`;
+
+  // ====================================== delete =================================
+  async remove(id: string) {
+    await this.findOneById(id)
+
+    await this.prisma.order.update({
+      where : {
+        id : id
+      },
+      data : {
+        deletedAt : new Date()
+      }
+    })
   }
 }

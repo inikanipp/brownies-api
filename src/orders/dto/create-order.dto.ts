@@ -1,14 +1,14 @@
 export class CreateOrderDto {
-    user_id         : string;
-    customer_name   : string;
-    customer_phone  : string;
-    note            : string;
-    total_price     : number;
-    dp_amount       : number;
-    pickup_date     : string;
+    userId         : string;
+    customerName   : string;
+    customerPhone  : string;
+    notes            : string;
+    totalPrice     : number;
+    dpAmount       : number;
+    pickupDate     : string;
 
     products        : {
-        product_id  : string;
+        productId  : string;
         quantity    : number;
         price       : number;
     }[];

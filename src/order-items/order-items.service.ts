@@ -45,4 +45,17 @@ export class OrderItemsService {
   remove(id: number) {
     return `This action removes a #${id} orderItem`;
   }
+
+
+  async removeByOrderId(id : string){
+    await this.prisma.orderItem.updateMany({
+      where : {
+        orderId : id,
+        deletedAt : null
+      },
+      data : {
+        deletedAt : new Date()
+      }
+    })
+  }
 }
