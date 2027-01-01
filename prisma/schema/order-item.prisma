@@ -4,6 +4,7 @@ model orderItem {
     orderId     String      @map("order_id")
     productId   String      @map("product_id")
     priceAtOrder Float      @map("price_at_order")
+    deletedAt   DateTime?   @map("deleted_at")      
 
     product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
     order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
