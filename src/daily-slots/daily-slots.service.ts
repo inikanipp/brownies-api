@@ -39,9 +39,21 @@ export class DailySlotsService {
   // ============================= find all ===========================================
   async findAll(page : number = 1, limit : number = 10, search? : string, date?: string) {
     const skip = (page - 1) * limit
-    const where = {
-      deletedAt : null,
-      date : date ? new Date(date) : new Date()
+    const where: any = {
+      deletedAt: null,
+    };
+
+    if (date) {
+      const startOfDay = new Date(date);
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const endOfDay = new Date(date);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      where.date = {
+        gte: startOfDay,
+        lte: endOfDay,
+      };
     }
 
     const [data, total] = await Promise.all([
@@ -51,6 +63,19 @@ export class DailySlotsService {
         take : limit,
         orderBy : {
           createdAt : "desc"
+        },
+        select : {
+          id : true,
+          date : true,
+          sold : true,
+          product : {
+            select : {
+              name : true,
+              id : true,
+              price : true,
+              imageUrl : true
+            }
+          }
         }
       }),
       this.prisma.dailySlot.count({
@@ -77,6 +102,20 @@ export class DailySlotsService {
       where : {
         id : id,
         deletedAt : null
+      },
+      select : {
+        id : true,
+        date : true,
+        quota : true,
+        sold : true,
+        updatedAt : true,
+        product : {
+          select : {
+            name : true,
+            id : true,
+            imageUrl : true
+          }
+        }
       }
     })
 
@@ -95,7 +134,10 @@ export class DailySlotsService {
       where : {
         id : id
       },
-      data : updateDailySlotDto
+      data : {
+        ...updateDailySlotDto,
+        date : updateDailySlotDto.date ? new Date(updateDailySlotDto.date) : undefined
+      }
     })
 
     return {
