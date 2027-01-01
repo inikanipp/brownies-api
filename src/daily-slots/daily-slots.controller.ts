@@ -7,7 +7,7 @@ import { ApiQuery } from '@nestjs/swagger';
 @Controller('daily-slots')
 export class DailySlotsController {
   constructor(private readonly dailySlotsService: DailySlotsService) {}
-
+  
   @Post()
   create(@Body() createDailySlotDto: CreateDailySlotDto) {
     return this.dailySlotsService.create(createDailySlotDto);

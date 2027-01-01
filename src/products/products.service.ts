@@ -6,18 +6,18 @@ import { PrismaService } from '../prisma/prisma.service.js';
 @Injectable()
 export class ProductsService {
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   // ================= CREATE ====================
   async create(createProductDto: CreateProductDto) {
     const findProduct = await this.prisma.product.findFirst({
-      where : {
+      where: {
         name: createProductDto.name,
         deletedAt: null
       }
     })
 
-    if(findProduct) throw new ConflictException("Product sudah ada")
+    if (findProduct) throw new ConflictException("Product sudah ada")
 
     const product = await this.prisma.product.create({
       data: createProductDto,
@@ -32,7 +32,7 @@ export class ProductsService {
 
     const skip = (page - 1) * limit;
     const where = {
-      deletedAt : null
+      deletedAt: null
     }
 
     const [data, total] = await Promise.all([
@@ -40,7 +40,7 @@ export class ProductsService {
         where,
         skip,
         take: limit,
-        orderBy : {
+        orderBy: {
           createdAt: 'desc'
         }
       }),
@@ -57,28 +57,41 @@ export class ProductsService {
       meta: {
         total,
         totalPage,
-        currentPage : page,
-        lastPage : totalPage,
+        currentPage: page,
+        lastPage: totalPage,
         limit
       }
     }
-  } 
+  }
 
   // ================= FIND ONE BY ID ====================
   async findOneById(id: string) {
     const findProduct = await this.prisma.product.findUnique({
-      where : {
+      where: {
         id: id,
         deletedAt: null
       }
     })
 
-    if(!findProduct) throw new NotFoundException("Product tidak ditemukan")
+    if (!findProduct) throw new NotFoundException("Product tidak ditemukan")
 
     return findProduct
   }
 
-  // ================= UPDATE ====================
+
+  // ================== FIND PRODUCT BY IDS ====================
+  async findProductByIds(productIds: string[]) {
+    return this.prisma.product.findMany({
+      where: {
+        id: {
+          in: productIds,
+        },
+        deletedAt: null
+      },
+    });
+  }
+
+  // ====================== UPDATE ===========================
   async update(id: string, updateProductDto: UpdateProductDto) {
     const findProduct = await this.prisma.product.findUnique({
       where: {
@@ -87,10 +100,10 @@ export class ProductsService {
       }
     })
 
-    if(!findProduct) throw new NotFoundException("Product tidak ditemukan")
+    if (!findProduct) throw new NotFoundException("Product tidak ditemukan")
 
     const updateProduct = await this.prisma.product.update({
-      where : {
+      where: {
         id: id,
         deletedAt: null
       },
