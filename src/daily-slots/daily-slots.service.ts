@@ -22,10 +22,11 @@ export class DailySlotsService {
   }
 
   // ============================= find all ===========================================
-  async findAll(page : number = 1, limit : number = 10, search? : string) {
+  async findAll(page : number = 1, limit : number = 10, search? : string, date?: string) {
     const skip = (page - 1) * limit
     const where = {
-      deletedAt : null
+      deletedAt : null,
+      date : date ? new Date(date) : new Date()
     }
 
     const [data, total] = await Promise.all([
@@ -73,7 +74,7 @@ export class DailySlotsService {
 
   // ============================= update ===========================================
   async update(id: string, updateDailySlotDto: UpdateDailySlotDto) {
-    const findDailySlot = await this.findOneById(id);
+    await this.findOneById(id);
 
     await this.PrismaService.dailySlot.update({
       where : {
@@ -88,8 +89,10 @@ export class DailySlotsService {
     }
   }
 
+
+  // ============================= delete ===========================================
   async remove(id: string) {
-    const findDailySlot = await this.findOneById(id);
+    await this.findOneById(id);
 
     await this.PrismaService.dailySlot.update({
       where : {

@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { DailySlotsService } from './daily-slots.service.js';
 import { CreateDailySlotDto } from './dto/create-daily-slot.dto.js';
 import { UpdateDailySlotDto } from './dto/update-daily-slot.dto.js';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('daily-slots')
 export class DailySlotsController {
@@ -13,8 +14,33 @@ export class DailySlotsController {
   }
 
   @Get()
-  findAll() {
-    return this.dailySlotsService.findAll();
+  @ApiQuery({
+    name : 'page',
+    type : Number,
+    required : false,
+  })
+  @ApiQuery({
+    name : 'limit',
+    type : Number,
+    required : false,
+  })
+  @ApiQuery({
+    name : 'search',
+    type : String,
+    required : false,
+  })
+  @ApiQuery({
+    name : 'date',
+    type : String,
+    required : false,
+  })
+  findAll(
+    @Query('page') page : number = 1,
+    @Query('limit') limit : number = 10,
+    @Query('search') search? : string,
+    @Query('date') date?: string
+  ) {
+    return this.dailySlotsService.findAll(page, limit, search, date);
   }
 
   @Get(':id')
