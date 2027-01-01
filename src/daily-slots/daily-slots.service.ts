@@ -8,7 +8,7 @@ import { ProductsService } from '../products/products.service.js';
 export class DailySlotsService {
   constructor(
     private readonly productsService : ProductsService,
-    private readonly PrismaService : PrismaService
+    private readonly prisma : PrismaService
   ){}
 
 
@@ -18,6 +18,21 @@ export class DailySlotsService {
 
     if(!findProduct){
       throw new NotFoundException("Produk Tidak Di Temukan")
+    }
+
+
+    const dailySlot =await this.prisma.dailySlot.create({
+      data : {
+        ...createDailySlotDto,
+        date : createDailySlotDto.date ? new Date(createDailySlotDto.date) : new Date()
+      }
+    })
+
+    return {
+      message : "success add daily slots",
+      data : {
+        id : dailySlot.id
+      }
     }
   }
 
@@ -30,7 +45,7 @@ export class DailySlotsService {
     }
 
     const [data, total] = await Promise.all([
-      this.PrismaService.dailySlot.findMany({
+      this.prisma.dailySlot.findMany({
         where,
         skip,
         take : limit,
@@ -38,7 +53,7 @@ export class DailySlotsService {
           createdAt : "desc"
         }
       }),
-      this.PrismaService.dailySlot.count({
+      this.prisma.dailySlot.count({
         where : where
       })
     ])
@@ -58,7 +73,7 @@ export class DailySlotsService {
 
   // ============================= find one by id ===========================================
   async findOneById(id: string) {
-    const findDailySlot = await this.PrismaService.dailySlot.findUnique({
+    const findDailySlot = await this.prisma.dailySlot.findUnique({
       where : {
         id : id,
         deletedAt : null
@@ -76,7 +91,7 @@ export class DailySlotsService {
   async update(id: string, updateDailySlotDto: UpdateDailySlotDto) {
     await this.findOneById(id);
 
-    await this.PrismaService.dailySlot.update({
+    await this.prisma.dailySlot.update({
       where : {
         id : id
       },
@@ -94,7 +109,7 @@ export class DailySlotsService {
   async remove(id: string) {
     await this.findOneById(id);
 
-    await this.PrismaService.dailySlot.update({
+    await this.prisma.dailySlot.update({
       where : {
         id : id
       },

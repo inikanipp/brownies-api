@@ -24,7 +24,9 @@ export class ProductsService {
     });
     return {
       message: `Produk ${product.name} berhasil ditambahkan`,
-      data: product.id
+      data: {
+        id : product.id
+      }
     }
   }
   // ================= FIND ALL ====================
@@ -131,7 +133,9 @@ export class ProductsService {
 
     return {
       message: `Produk ${findProduct.name} berhasil dihapus`,
-      data: findProduct.id
+      data: {
+        id : findProduct.id
+      }
     }
   }
 }
