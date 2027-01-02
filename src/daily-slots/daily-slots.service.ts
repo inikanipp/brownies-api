@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDailySlotDto } from './dto/create-daily-slot.dto.js';
 import { UpdateDailySlotDto } from './dto/update-daily-slot.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -17,9 +17,12 @@ export class DailySlotsService {
     const findProduct = await this.productsService.findOneById(createDailySlotDto.productId);
 
     if(!findProduct){
-      throw new NotFoundException("Produk Tidak Di Temukan")
+      throw new NotFoundException("Product is not found!")
     }
 
+    if (createDailySlotDto.quota <= 0){
+      throw new ForbiddenException("Quota must be value greater than 0 !")
+    }
 
     const dailySlot =await this.prisma.dailySlot.create({
       data : {
