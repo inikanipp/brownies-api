@@ -1,6 +1,6 @@
 export class CreateOrderItemDto {
-    order_id: string;
-    product_id: string;
+    orderId: string;
+    productId: string;
     quantity: number;
     price: number;
 }

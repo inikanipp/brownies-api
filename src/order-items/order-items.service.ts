@@ -17,10 +17,10 @@ export class OrderItemsService {
   async createMany(data: CreateOrderItemDto[]) {
     await this.prisma.orderItem.createMany({
         data: data.map(item => ({
-            productId: item.product_id,
+            productId: item.productId,
             quantity: item.quantity,
             priceAtOrder: item.price,
-            orderId: item.order_id
+            orderId: item.orderId
         }))
     });
 

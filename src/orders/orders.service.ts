@@ -45,8 +45,8 @@ export class OrdersService {
 
     await this.orderItemService.createMany(
       createOrderDto.products.map(product => ({
-        order_id: order.id,
-        product_id: product.productId,
+        orderId: order.id,
+        productId: product.productId,
         quantity: product.quantity,
         price: product.price
       }))
@@ -102,8 +102,8 @@ export class OrdersService {
       }),
       this.orderItemService.createMany(
         products.map(product=>({
-          order_id: id,
-          product_id: product.productId,
+          orderId: id,
+          productId: product.productId,
           quantity: product.quantity,
           price: product.price
         }))
