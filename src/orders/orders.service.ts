@@ -60,8 +60,47 @@ export class OrdersService {
   }
 
   // ============================= find all =============================
-  findAll() {
-    return `This action returns all orders`;
+  async findAll(limit : number = 10, page : number = 1) {
+    const skip = (page - 1) * limit
+    const where = {
+      deletedAt :  null
+    }
+
+
+    const [data, total]= await Promise.all([
+      this.prisma.order.findMany({
+        where,
+        skip,
+        take : limit,
+        orderBy : {
+          createdAt : 'desc'
+        },
+        omit : {
+          deletedAt : true,
+          updatedAt : true,
+          userId : true
+        }
+      }),
+      this.prisma.order.count({
+        where
+      })
+    ]);
+
+    const totalPage = Math.ceil(total/limit)
+
+
+    return {
+      data,
+      metadata : {
+        page,
+        limit,
+        lastPage : totalPage,
+        currentPage : page
+      }
+    }
+
+
+
   }
 
   // ============================== find one by id ==========================
