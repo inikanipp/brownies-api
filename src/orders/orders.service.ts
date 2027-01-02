@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { UsersService } from '../users/users.service.js';
 import { ProductsService } from '../products/products.service.js';
 import { OrderItemsService } from '../order-items/order-items.service.js';
+import { DailySlotsService } from '../daily-slots/daily-slots.service.js';
 
 @Injectable()
 export class OrdersService {
@@ -14,12 +15,13 @@ export class OrdersService {
     private readonly userService: UsersService,
     private readonly productsService: ProductsService,
     private readonly orderItemService: OrderItemsService,
+    private readonly dailySlotService : DailySlotsService
   ){}
 
 
 
   // ============================= create ===================================
-  async create(createOrderDto: CreateOrderDto) {
+  async create(createOrderDto: CreateOrderDto, pickupDate : string) {
     await this.userService.findOneById(createOrderDto.userId)
 
     const products = createOrderDto.products;
@@ -29,6 +31,8 @@ export class OrdersService {
     if (findProduct.length != products.length) {
       throw new NotFoundException('Product Tidak Ada')
     }
+    
+    await this.dailySlotService.findByProductIds(products.map(product=>product.productId), pickupDate)
 
     const order = await this.prisma.order.create({
       data: {

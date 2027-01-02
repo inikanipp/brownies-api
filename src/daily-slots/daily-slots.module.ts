@@ -7,5 +7,6 @@ import { ProductsModule } from '../products/products.module.js';
   imports : [ProductsModule],
   controllers: [DailySlotsController],
   providers: [DailySlotsService],
+  exports : [DailySlotsService]
 })
 export class DailySlotsModule {}

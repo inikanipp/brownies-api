@@ -3,44 +3,45 @@ import { CreateDailySlotDto } from './dto/create-daily-slot.dto.js';
 import { UpdateDailySlotDto } from './dto/update-daily-slot.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProductsService } from '../products/products.service.js';
+import { start } from 'repl';
 
 @Injectable()
 export class DailySlotsService {
   constructor(
-    private readonly productsService : ProductsService,
-    private readonly prisma : PrismaService
-  ){}
+    private readonly productsService: ProductsService,
+    private readonly prisma: PrismaService
+  ) { }
 
 
   // ============================= create ===========================================
   async create(createDailySlotDto: CreateDailySlotDto) {
     const findProduct = await this.productsService.findOneById(createDailySlotDto.productId);
 
-    if(!findProduct){
+    if (!findProduct) {
       throw new NotFoundException("Product is not found!")
     }
 
-    if (createDailySlotDto.quota <= 0){
+    if (createDailySlotDto.quota <= 0) {
       throw new ForbiddenException("Quota must be value greater than 0 !")
     }
 
-    const dailySlot =await this.prisma.dailySlot.create({
-      data : {
+    const dailySlot = await this.prisma.dailySlot.create({
+      data: {
         ...createDailySlotDto,
-        date : createDailySlotDto.date ? new Date(createDailySlotDto.date) : new Date()
+        date: createDailySlotDto.date ? new Date(createDailySlotDto.date) : new Date()
       }
     })
 
     return {
-      message : "success add daily slots",
-      data : {
-        id : dailySlot.id
+      message: "success add daily slots",
+      data: {
+        id: dailySlot.id
       }
     }
   }
 
   // ============================= find all ===========================================
-  async findAll(page : number = 1, limit : number = 10, search? : string, date?: string) {
+  async findAll(page: number = 1, limit: number = 10, search?: string, date?: string) {
     const skip = (page - 1) * limit
     const where: any = {
       deletedAt: null,
@@ -63,38 +64,38 @@ export class DailySlotsService {
       this.prisma.dailySlot.findMany({
         where,
         skip,
-        take : limit,
-        orderBy : {
-          createdAt : "desc"
+        take: limit,
+        orderBy: {
+          createdAt: "desc"
         },
-        select : {
-          id : true,
-          date : true,
-          sold : true,
-          product : {
-            select : {
-              name : true,
-              id : true,
-              price : true,
-              imageUrl : true
+        select: {
+          id: true,
+          date: true,
+          sold: true,
+          product: {
+            select: {
+              name: true,
+              id: true,
+              price: true,
+              imageUrl: true
             }
           }
         }
       }),
       this.prisma.dailySlot.count({
-        where : where
+        where: where
       })
     ])
 
 
-    const totalPage = Math.ceil(total/limit)
+    const totalPage = Math.ceil(total / limit)
 
     return {
-      data : data,
+      data: data,
       total,
       page,
-      currentPage : page,
-      lastPage : totalPage,
+      currentPage: page,
+      lastPage: totalPage,
       limit
     }
   }
@@ -102,31 +103,63 @@ export class DailySlotsService {
   // ============================= find one by id ===========================================
   async findOneById(id: string) {
     const findDailySlot = await this.prisma.dailySlot.findUnique({
-      where : {
-        id : id,
-        deletedAt : null
+      where: {
+        id: id,
+        deletedAt: null
       },
-      select : {
-        id : true,
-        date : true,
-        quota : true,
-        sold : true,
-        updatedAt : true,
-        product : {
-          select : {
-            name : true,
-            id : true,
-            imageUrl : true
+      select: {
+        id: true,
+        date: true,
+        quota: true,
+        sold: true,
+        updatedAt: true,
+        product: {
+          select: {
+            name: true,
+            id: true,
+            imageUrl: true
           }
         }
       }
     })
 
-    if(!findDailySlot){
+    if (!findDailySlot) {
       throw new NotFoundException("Daily Slot Tidak Di Temukan")
     }
 
     return findDailySlot
+  }
+
+
+  // ================================== find by product ids ====================================
+
+  async findByProductIds(id: string[], date: string) {
+    const targetDate = date ? new Date(date) : new Date
+
+    const startDate = new Date(targetDate);
+    startDate.setHours(0, 0, 0, 0)
+
+    const endDate = new Date(targetDate);
+    endDate.setHours(23, 59, 59, 999)
+
+    const findProduct = await this.prisma.dailySlot.findMany({
+      where: {
+        productId: {
+          in: id
+        },
+        deletedAt: null,
+        date: {
+          gte: startDate,
+          lte: endDate
+        }
+      }
+    })
+
+    if (id.length != findProduct.length) {
+      throw new NotFoundException("one or more products were not found in the catalog!")
+    };
+
+    return findProduct;
   }
 
   // ============================= update ===========================================
@@ -134,18 +167,18 @@ export class DailySlotsService {
     await this.findOneById(id);
 
     await this.prisma.dailySlot.update({
-      where : {
-        id : id
+      where: {
+        id: id
       },
-      data : {
+      data: {
         ...updateDailySlotDto,
-        date : updateDailySlotDto.date ? new Date(updateDailySlotDto.date) : undefined
+        date: updateDailySlotDto.date ? new Date(updateDailySlotDto.date) : undefined
       }
     })
 
     return {
-      success : true,
-      message : "Daily Slot Berhasil Di Update"
+      success: true,
+      message: "Daily Slot Berhasil Di Update"
     }
   }
 
@@ -155,17 +188,17 @@ export class DailySlotsService {
     await this.findOneById(id);
 
     await this.prisma.dailySlot.update({
-      where : {
-        id : id
+      where: {
+        id: id
       },
-      data : {
-        deletedAt : new Date()
+      data: {
+        deletedAt: new Date()
       }
     })
 
     return {
-      success : true,
-      message : "Daily Slot Berhasil Di Hapus"
+      success: true,
+      message: "Daily Slot Berhasil Di Hapus"
     }
   }
 }
