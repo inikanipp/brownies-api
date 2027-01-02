@@ -31,8 +31,10 @@ export class OrdersService {
     if (findProduct.length != products.length) {
       throw new NotFoundException('Product Tidak Ada')
     }
+
+    const findDailySlot = await this.dailySlotService.findByProductIds(products.map(product=>product.productId), pickupDate)
     
-    await this.dailySlotService.findByProductIds(products.map(product=>product.productId), pickupDate)
+
 
     const order = await this.prisma.order.create({
       data: {
